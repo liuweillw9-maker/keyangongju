@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>免疫荧光阳性细胞比例统计工具</title>
+    <link rel="stylesheet" href="./positive-cell-ratio-analyzer.css" />
+  </head>
+  <body class="locked">
+    <section id="accessGate" class="access-gate" aria-labelledby="gateTitle">
+      <div class="gate-card">
+        <h1 id="gateTitle">使用前请先回答</h1>
+        <p>西交最帅的几个人在哪个课题组？</p>
+        <form id="gateForm" class="gate-form">
+          <input id="gateAnswer" type="text" autocomplete="off" placeholder="请输入答案" />
+          <button class="primary-button" type="submit">继续使用</button>
+        </form>
+        <p id="gateMessage" class="gate-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>免疫荧光阳性细胞比例统计工具</h1>
+          <p class="school-note">西安交通大学儿外科</p>
+          <p>DAPI 识别总细胞核，目标通道阈值判定阳性细胞</p>
+        </div>
+        <button id="exportButton" class="primary-button" type="button" disabled>导出表格</button>
+      </header>
+
+      <section class="layout">
+        <aside class="sidebar">
+          <section class="panel">
+            <h2>1. 导入图片</h2>
+            <label class="file-box">
+              <span>DAPI / 细胞核图</span>
+              <input id="dapiInput" type="file" accept=".tif,.tiff,image/tiff" multiple />
+            </label>
+            <label class="file-box">
+              <span>目标荧光图</span>
+              <input id="targetInput" type="file" accept=".tif,.tiff,image/tiff" multiple />
+            </label>
+            <p id="fileStatus" class="hint">等待导入 TIF 文件</p>
+          </section>
+
+          <section class="panel">
+            <h2>2. 手动配对</h2>
+            <label class="field">
+              <span>样本名</span>
+              <input id="sampleNameInput" type="text" placeholder="例如 sample-01" />
+            </label>
+            <label class="field">
+              <span>DAPI 图</span>
+              <select id="dapiSelect"></select>
+            </label>
+            <label class="field">
+              <span>目标图</span>
+              <select id="targetSelect"></select>
+            </label>
+            <button id="addPairButton" class="secondary-button" type="button" disabled>加入分析列表</button>
+          </section>
+
+          <section class="panel">
+            <h2>3. 参数</h2>
+            <label class="slider-row">
+              <span>DAPI 阈值</span>
+              <strong id="dapiThresholdValue">80</strong>
+              <input id="dapiThreshold" type="range" min="0" max="255" value="80" />
+            </label>
+            <label class="slider-row">
+              <span>目标阳性阈值</span>
+              <strong id="targetThresholdValue">90</strong>
+              <input id="targetThreshold" type="range" min="0" max="255" value="90" />
+            </label>
+            <label class="slider-row">
+              <span>最小细胞核面积</span>
+              <strong id="minAreaValue">30</strong>
+              <input id="minArea" type="range" min="5" max="500" value="30" />
+            </label>
+            <label class="slider-row">
+              <span>核周扩张半径</span>
+              <strong id="expandRadiusValue">4</strong>
+              <input id="expandRadius" type="range" min="0" max="25" value="4" />
+            </label>
+            <label class="slider-row">
+              <span>阳性像素比例阈值 %</span>
+              <strong id="positivePixelPercentValue">5</strong>
+              <input id="positivePixelPercent" type="range" min="1" max="80" value="5" />
+            </label>
+            <button id="reanalyzeButton" class="primary-button full" type="button" disabled>分析当前组</button>
+          </section>
+        </aside>
+
+        <section class="main-panel">
+          <section class="preview-grid">
+            <div class="preview-card">
+              <div class="preview-title">DAPI 预览</div>
+              <canvas id="dapiCanvas"></canvas>
+            </div>
+            <div class="preview-card">
+              <div class="preview-title">目标通道预览</div>
+              <canvas id="targetCanvas"></canvas>
+            </div>
+            <div class="preview-card wide">
+              <div class="preview-title">分割与阳性标记预览</div>
+              <canvas id="overlayCanvas"></canvas>
+            </div>
+          </section>
+
+          <section class="results-panel">
+            <div class="results-header">
+              <div>
+                <h2>分析列表</h2>
+                <p id="analysisStatus">添加配对后开始分析</p>
+              </div>
+              <button id="clearButton" class="secondary-button" type="button" disabled>清空</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>样本名</th>
+                    <th>DAPI 文件</th>
+                    <th>目标文件</th>
+                    <th>总细胞数</th>
+                    <th>阳性细胞数</th>
+                    <th>阳性比例</th>
+                    <th>参数</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsBody">
+                  <tr class="empty-row">
+                    <td colspan="8">还没有分析结果。请先导入并配对图片。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="../vendor/UTIF.min.js"></script>
+    <script src="./positive-cell-ratio-analyzer.js"></script>
+  </body>
+</html>

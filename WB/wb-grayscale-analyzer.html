@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WB 条带灰度分析工具</title>
+    <link rel="stylesheet" href="./wb-grayscale-analyzer.css" />
+  </head>
+  <body class="locked">
+    <section id="accessGate" class="access-gate" aria-labelledby="gateTitle">
+      <div class="gate-card">
+        <h1 id="gateTitle">使用前请先回答</h1>
+        <p>西交最帅的几个人在哪个课题组？</p>
+        <form id="gateForm" class="gate-form">
+          <input id="gateAnswer" type="text" autocomplete="off" placeholder="请输入答案" />
+          <button class="primary-button" type="submit">继续使用</button>
+        </form>
+        <p id="gateMessage" class="gate-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>WB 条带灰度分析工具</h1>
+          <p class="school-note">西安交通大学儿外科</p>
+          <p>手动框选条带区域，自动切分泳道，支持无内参统计和内参归一化</p>
+        </div>
+        <button id="exportButton" class="primary-button" type="button" disabled>导出表格</button>
+      </header>
+
+      <section class="layout">
+        <aside class="sidebar">
+          <section class="panel">
+            <h2>1. 导入图片</h2>
+            <label class="file-box">
+              <span>目标蛋白图</span>
+              <input id="targetImageInput" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff,image/*" />
+            </label>
+            <label class="file-box">
+              <span>内参图（可选）</span>
+              <input id="referenceImageInput" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff,image/*" />
+            </label>
+            <label class="field">
+              <span>分析模式</span>
+              <select id="analysisMode">
+                <option value="targetOnly">无内参：只统计目标条带</option>
+                <option value="sameImage">同图内参：目标和内参在同一张图</option>
+                <option value="separateImage">双图内参：目标和内参是两张图</option>
+              </select>
+            </label>
+            <p id="imageStatus" class="hint">等待导入图片</p>
+            <label class="field">
+              <span>旋转角度</span>
+              <input id="rotationAngle" type="number" value="0" step="0.1" placeholder="例如 -2.5 或 3" />
+            </label>
+            <div class="button-row">
+              <button id="rotateTargetButton" class="secondary-button" type="button" disabled>旋转目标图</button>
+              <button id="rotateReferenceButton" class="secondary-button" type="button" disabled>旋转内参图</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>2. 框选条带行</h2>
+            <div class="segmented">
+              <label>
+                <input type="radio" name="selectionMode" value="row" checked />
+                <span>整排自动切框</span>
+              </label>
+              <label>
+                <input type="radio" name="selectionMode" value="single" />
+                <span>逐个手动画框</span>
+              </label>
+            </div>
+            <div class="segmented">
+              <label>
+                <input type="radio" name="activeGroup" value="target" checked />
+                <span>框目标条带</span>
+              </label>
+              <label>
+                <input type="radio" name="activeGroup" value="reference" />
+                <span>框内参条带</span>
+              </label>
+            </div>
+            <label class="field">
+              <span>当前手动泳道</span>
+              <select id="activeLaneSelect"></select>
+            </label>
+            <button id="deleteSelectedLaneButton" class="secondary-button" type="button" disabled>
+              删除当前泳道框
+            </button>
+            <p class="hint">整排模式：空白处拖拽可重新画整排；点击已有泳道框可选中并拖动调整。逐个模式：选择泳道后单独画框。</p>
+            <button id="copyTargetToReferenceButton" class="secondary-button" type="button" disabled>
+              复制目标框到内参
+            </button>
+          </section>
+
+          <section class="panel">
+            <h2>3. 参数</h2>
+            <label class="field">
+              <span>样本名前缀</span>
+              <input id="samplePrefix" type="text" value="Lane" />
+            </label>
+            <label class="slider-row">
+              <span>泳道数</span>
+              <strong id="laneCountValue">6</strong>
+              <input id="laneCount" type="range" min="1" max="24" value="6" />
+            </label>
+            <label class="slider-row">
+              <span>背景边距</span>
+              <strong id="backgroundMarginValue">8</strong>
+              <input id="backgroundMargin" type="range" min="2" max="60" value="8" />
+            </label>
+            <label class="slider-row">
+              <span>泳道间距修正</span>
+              <strong id="laneGapValue">0</strong>
+              <input id="laneGap" type="range" min="0" max="20" value="0" />
+            </label>
+            <label class="check-row">
+              <input id="invertSignal" type="checkbox" checked />
+              <span>黑色条带白色背景（反色统计）</span>
+            </label>
+            <p class="hint">多个对照组请在下方“泳道微调与对照组”表格里填写分组并勾选组内对照。</p>
+            <button id="analyzeButton" class="primary-button full" type="button" disabled>分析灰度</button>
+          </section>
+        </aside>
+
+        <section class="main-panel">
+          <section class="canvas-panel">
+            <div class="canvas-header">
+              <div>
+                <h2>图像与框选</h2>
+                <p id="canvasStatus">导入目标图后，在图上拖拽框选目标条带区域。</p>
+              </div>
+              <button id="exportAnnotatedButton" class="secondary-button" type="button" disabled>
+                导出标注图
+              </button>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="imageCanvas"></canvas>
+            </div>
+          </section>
+
+          <section class="lane-editor-panel">
+            <div class="results-header">
+              <div>
+                <h2>泳道微调与对照组</h2>
+                <p>自动切框后，可逐条修改目标/内参框坐标；同一分组内勾选一个对照泳道。</p>
+              </div>
+              <button id="resetLaneBoxesButton" class="secondary-button" type="button" disabled>
+                按整排框重置
+              </button>
+            </div>
+            <div class="table-wrap lane-table-wrap">
+              <table class="lane-editor-table">
+                <thead>
+                  <tr>
+                    <th>泳道</th>
+                    <th>分组</th>
+                    <th>组内对照</th>
+                    <th>目标 X</th>
+                    <th>目标 Y</th>
+                    <th>目标 W</th>
+                    <th>目标 H</th>
+                    <th>内参 X</th>
+                    <th>内参 Y</th>
+                    <th>内参 W</th>
+                    <th>内参 H</th>
+                  </tr>
+                </thead>
+                <tbody id="laneEditorBody">
+                  <tr class="empty-row">
+                    <td colspan="11">框选条带行后会生成可微调的泳道框。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="results-panel">
+            <div class="results-header">
+              <div>
+                <h2>结果表</h2>
+                <p id="resultStatus">等待分析</p>
+              </div>
+              <button id="clearButton" class="secondary-button" type="button" disabled>清空结果</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>泳道</th>
+                    <th>分组</th>
+                    <th>目标原始积分</th>
+                    <th>目标背景扣除</th>
+                    <th>目标平均灰度</th>
+                    <th>内参背景扣除</th>
+                    <th>归一化值</th>
+                    <th>相对表达量</th>
+                    <th>条带面积</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsBody">
+                  <tr class="empty-row">
+                    <td colspan="9">还没有结果。框选条带行后点击“分析灰度”。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="../vendor/UTIF.min.js"></script>
+    <script src="./wb-grayscale-analyzer.js"></script>
+  </body>
+</html>
