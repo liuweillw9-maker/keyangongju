@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>免疫荧光强度统计工具</title>
+    <link rel="stylesheet" href="./if-intensity-analyzer.css" />
+  </head>
+  <body class="locked">
+    <section id="accessGate" class="access-gate" aria-labelledby="gateTitle">
+      <div class="gate-card">
+        <h1 id="gateTitle">使用前请先回答</h1>
+        <p>西交最帅的几个人在哪个课题组？</p>
+        <form id="gateForm" class="gate-form">
+          <input id="gateAnswer" type="text" autocomplete="off" placeholder="请输入答案" />
+          <button class="primary-button" type="submit">继续使用</button>
+        </form>
+        <p id="gateMessage" class="gate-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>免疫荧光强度统计工具</h1>
+          <p class="school-note">西安交通大学儿外科</p>
+          <p>批量统计单通道 TIF 的整图原始荧光强度</p>
+        </div>
+        <button id="exportCsvButton" class="primary-button" type="button" disabled>
+          导出表格
+        </button>
+      </header>
+
+      <section class="workspace">
+        <aside class="control-panel">
+          <label id="dropZone" class="drop-zone" for="fileInput">
+            <input id="fileInput" type="file" accept=".tif,.tiff,image/tiff" multiple />
+            <span class="drop-title">拖入 TIF 文件</span>
+            <span class="drop-copy">或点击选择多个 .tif / .tiff</span>
+          </label>
+
+          <div class="status-card">
+            <div class="metric">
+              <span>文件数</span>
+              <strong id="fileCount">0</strong>
+            </div>
+            <div class="metric">
+              <span>已完成</span>
+              <strong id="doneCount">0</strong>
+            </div>
+            <div class="metric">
+              <span>失败</span>
+              <strong id="errorCount">0</strong>
+            </div>
+          </div>
+
+          <div class="notes">
+            <h2>统计口径</h2>
+            <p>直接读取像素原始值，不做背景扣除、不做 ROI、不改变图像。</p>
+            <p>多页 TIF 默认统计第一页，并记录页数。</p>
+          </div>
+        </aside>
+
+        <section class="results-panel">
+          <div class="table-header">
+            <div>
+              <h2>结果表</h2>
+              <p id="statusText">等待选择文件</p>
+            </div>
+            <button id="clearButton" class="secondary-button" type="button" disabled>清空</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="name">文件名</th>
+                  <th data-sort="width">宽</th>
+                  <th data-sort="height">高</th>
+                  <th data-sort="pixels">像素数</th>
+                  <th data-sort="dtype">数据类型</th>
+                  <th data-sort="pages">页数</th>
+                  <th data-sort="mean">平均强度</th>
+                  <th data-sort="sum">总强度</th>
+                  <th data-sort="min">最小值</th>
+                  <th data-sort="max">最大值</th>
+                  <th data-sort="std">标准差</th>
+                  <th data-sort="median">中位数</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <tr class="empty-row">
+                  <td colspan="13">还没有结果。选择 TIF 文件后会自动开始统计。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="../vendor/UTIF.min.js"></script>
+    <script src="./if-intensity-analyzer.js"></script>
+  </body>
+</html>
