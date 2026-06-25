@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>儿童生长发育评估与随访工具</title>
+    <link rel="stylesheet" href="./growth.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div>
+          <p class="brand">西安交通大学儿外科</p>
+          <h1>儿童生长发育评估与随访工具</h1>
+          <p class="lead">每个孩子都有自己的生长节奏。本工具用于筛查参考，不能替代医生诊断。</p>
+        </div>
+        <button id="printButton" class="ghost-button" type="button">打印 / 保存 PDF</button>
+      </header>
+
+      <section class="layout">
+        <form id="growthForm" class="input-panel">
+          <section class="panel required">
+            <div class="panel-title">
+              <div>
+                <h2>本次测量</h2>
+                <p>必填，用于判断当前发育水平</p>
+              </div>
+              <span class="tag">必填</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>性别</span>
+                <select id="sexInput" required>
+                  <option value="男">男童</option>
+                  <option value="女">女童</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>年龄输入方式</span>
+                <select id="ageModeInput">
+                  <option value="dates">出生日期 + 测量日期</option>
+                  <option value="manual">直接填写实际年龄</option>
+                </select>
+              </label>
+
+              <label class="field date-age-field">
+                <span>出生日期</span>
+                <input id="birthDateInput" type="date" />
+              </label>
+
+              <label class="field date-age-field">
+                <span>测量日期</span>
+                <input id="measureDateInput" type="date" />
+              </label>
+
+              <label class="field manual-age-field hidden">
+                <span>实际年龄</span>
+                <div class="inline-inputs">
+                  <input id="manualYearsInput" type="number" min="0" max="6" step="1" value="3" />
+                  <small>岁</small>
+                  <input id="manualMonthsInput" type="number" min="0" max="11" step="1" value="0" />
+                  <small>月</small>
+                </div>
+              </label>
+
+              <label class="field manual-age-field hidden">
+                <span>测量日期（可选）</span>
+                <input id="manualMeasureDateInput" type="date" />
+              </label>
+
+              <label class="field">
+                <span>身高 / 身长（cm）</span>
+                <input id="heightInput" type="number" min="30" max="150" step="0.1" placeholder="例如 101.3" required />
+              </label>
+
+              <label class="field">
+                <span>体重（kg）</span>
+                <input id="weightInput" type="number" min="1" max="60" step="0.1" placeholder="例如 15.2" required />
+              </label>
+            </div>
+
+            <p id="ageHint" class="soft-note">2岁以下通常测量卧位身长；2岁及以上通常测量立位身高。</p>
+          </section>
+
+          <section class="panel history-panel">
+            <div class="panel-title">
+              <div>
+                <h2>历史测量</h2>
+                <p>可选，填写后可判断生长速度和趋势</p>
+              </div>
+              <span class="tag optional">推荐</span>
+            </div>
+
+            <div id="historyRows" class="history-rows"></div>
+            <button id="addHistoryButton" class="ghost-button full" type="button">添加更多记录</button>
+            <p class="soft-note">只填本次数据也可以评估当前发育水平；填写历史记录后，可进一步判断生长速度。</p>
+          </section>
+
+          <section class="actions">
+            <button class="primary-button" type="submit">开始评估</button>
+            <button id="resetButton" class="ghost-button" type="button">清空</button>
+          </section>
+        </form>
+
+        <section class="result-panel">
+          <section id="summaryCard" class="summary-card empty">
+            <h2>等待评估</h2>
+            <p>填写本次测量后，结果会显示在这里。</p>
+          </section>
+
+          <section class="result-grid">
+            <article id="heightCard" class="result-card"></article>
+            <article id="weightCard" class="result-card"></article>
+            <article id="bmiCard" class="result-card"></article>
+            <article id="trendCard" class="result-card"></article>
+          </section>
+
+          <section class="panel reference-panel">
+            <div class="panel-title">
+              <div>
+                <h2>本次参考标准值</h2>
+                <p>方便核对本次计算使用的标准数据</p>
+              </div>
+            </div>
+            <div id="referenceTable" class="reference-table empty">完成评估后显示。</div>
+          </section>
+
+          <section class="result-actions">
+            <button id="copyReportButton" class="secondary-button" type="button" disabled>复制报告</button>
+            <button id="exportCsvButton" class="secondary-button" type="button" disabled>导出记录 CSV</button>
+            <label class="secondary-button import-label">
+              导入记录 JSON
+              <input id="importJsonInput" type="file" accept=".json,application/json" />
+            </label>
+            <button id="exportJsonButton" class="secondary-button" type="button" disabled>导出记录 JSON</button>
+          </section>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <p>参考：中华人民共和国卫生行业标准 WS/T 423-2022《7岁以下儿童生长标准》。</p>
+        <p>本工具不上传任何儿童信息，所有计算均在本机浏览器内完成。</p>
+      </footer>
+    </main>
+
+    <script src="./growth.js"></script>
+  </body>
+</html>
